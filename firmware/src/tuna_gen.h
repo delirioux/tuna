@@ -407,6 +407,7 @@ void tg_set_chaos(tg_gen *g, float rhythm, float pitch, float density, float mac
 #define TG_CHAOS_ALL ((1u << TG_PART_BASS) | (1u << TG_PART_MELODY) | (1u << TG_PART_PAD))
 void tg_set_chaos_parts(tg_gen *g, unsigned mask);   /* which parts follow the knobs (TG_CHAOS_ALL default) */
 void tg_set_root(tg_gen *g, int pc);
+int tg_tune_of(const tg_gen *g, int note);   /* a note's cents x 10 off equal temperament in the piece's tuning */
 void tg_hold_chord(tg_gen *g, uint16_t mask, int root_pc);
 
 /* Release every sounding note (stop). */

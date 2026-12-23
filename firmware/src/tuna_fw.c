@@ -130,6 +130,8 @@ static void tf_tune_voice(track_t *t, uint32_t note, int cents10)
 }
 
 /* ---- the audio ISR ---------------------------------------------------------------------------------- */
+static bool tf_hand;                               /* the melody's track polyphonic for the player's hands */
+static int16_t tf_hand_voice;                      /* its own voice mode, back when the composer's melody is */
 static void tf_sound(void *ctx, const tg_event *e)
 {
     (void)ctx;
@@ -151,6 +153,11 @@ static void tf_sound(void *ctx, const tg_event *e)
         note = pc == 0 ? 48u : 45u;
     }
     if (e->on) {
+        if (tf_app.hand_now && !tf_hand) {         /* the player's hands: chords too */
+            tf_hand = true;
+            tf_hand_voice = trk[tr].p[P_VOICE];
+            trk[tr].p[P_VOICE] = V_POLY;
+        }
         trk_note_on(&trk[tr], note, e->velocity);
         if (tr != 3u)
             tf_tune_voice(&trk[tr], note, e->value);
@@ -368,6 +375,10 @@ static void tf_service(void)
         if (fam >= 0) {
             tf_family_req[k] = -1;
             tf_load_family(k, fam);
+            if (k == 1u && tf_hand) {              /* (the new sound's own mode kept for later) */
+                tf_hand_voice = trk[1].p[P_VOICE];
+                trk[1].p[P_VOICE] = V_POLY;
+            }
         }
     }
     for (k = 0; k < NTRK; k++)
@@ -381,6 +392,14 @@ static void tf_service(void)
             tf_level_set[k] = tf_app.level[k];
         }
     tf_rev_set = tf_app.reverb;
+    if (tf_hand && !ta_hand_on(&tf_app)) {
+        fm1_irq_off();
+        if (!ta_hand_on(&tf_app)) {
+            trk[1].p[P_VOICE] = tf_hand_voice;
+            tf_hand = false;
+        }
+        fm1_irq_on();
+    }
     /* the reverb itself: Felucca's shared bus (changing the type fades the old one out, fx.c) */
     int16_t rs = (int16_t)(tf_app.rev_size * 127 / 100), rd = (int16_t)(tf_app.rev_damp * 127 / 100);
     int16_t rt = ta_reverb_type(tf_app.rev_type)->spring ? 1 : 0;   /* (G_RTYPE: 0 ROOM, 1 SPRING) */

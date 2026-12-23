@@ -2,7 +2,7 @@
 // TUNA in Node, as the browser's worklet runs it (build/tuna_emu/tuna.wasm, web/emu/tuna_web.c).
 //   node web/emu/tuna_emu_test.mjs build/tuna_emu/tuna.wasm
 // Checks: it boots stopped and silent on HOME; PLAY starts the composer (sound, ticks, PLAY's LED); PRESETS
-// moves the library on at the end of the period; a tapped key sets the root; the RESO and MIDI pages open;
+// moves the library on at the end of the period; a key plays, on SCL a tapped one sets the root; the RESO and MIDI pages open;
 // PLAY again stops to silence; a slot saved while stopped reaches the flash.
 import fs from "fs";
 
@@ -43,11 +43,18 @@ w.web_enc(EN.PRESETS, 3);
 run(30);
 check(`PRESETS +3 moves on: ${first} -> ${str(w.web_tuna_piece())}`, str(w.web_tuna_piece()) !== first);
 
+const was = w.web_tuna_root();
+w.web_keys(1 << 3);   // G#3 on HOME: a note, not the root
+run(0.1);
+w.web_keys(0);
+run(3);
+check("a key on HOME leaves the root", w.web_tuna_root() !== 8 || was === 8);
+press(B.SCL);
 w.web_keys(1 << 2);   // G3 (bit 0 is F3)
 run(0.1);
 w.web_keys(0);
 run(3);
-check("a tap on G3 sets the root to G", w.web_tuna_root() === 7);
+check("on SCL a tap on G3 sets the root to G", w.web_tuna_root() === 7);
 
 press(B.LFO);
 const reso = w.web_tuna_page();

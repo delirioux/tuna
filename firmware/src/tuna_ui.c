@@ -1371,7 +1371,8 @@ void tu_button(tuna_ui *u, int b, bool down)
     }
 }
 
-/* the keys: a tap sets the root; two or more held, a chord; SAVE / LOAD: the white keys are the slots */
+/* the keys play the melody, as pressed; on SCL a tap sets the root and two or more held a chord; SAVE / LOAD: the
+ * white keys are the slots */
 static int tu_white_index(int note)
 {
     static const int8_t w[12] = {0, -1, 1, -1, 2, 3, -1, 4, -1, 5, -1, 6};
@@ -1388,6 +1389,24 @@ void tu_key(tuna_ui *u, int note, bool down)
     if (note < TU_KEY_LO || note > TU_KEY_HI)
         return;
     uint32_t bit = 1u << (note - TU_KEY_LO);
+    if (!down && (u->keys_live & bit)) {         /* a key that plays: let go, whatever the page now */
+        u->keys_live &= ~bit;
+        ta_hand_key(a, note - TU_KEY_LO, note, false);
+        return;
+    }
+    if (u->page != TU_PG_SAVE && u->page != TU_PG_LOAD && u->page != TU_PG_KEY) {   /* the keys play the melody */
+        if (down) {
+            if (a->playing && !ta_hand_on(a))
+                tu_msg(u, "THE MELODY IS YOURS");
+            u->keys_live |= bit;
+            ta_hand_key(a, note - TU_KEY_LO, note, true);
+        } else {                                 /* (pressed on SCL: a chord let go elsewhere ends) */
+            u->keys_down &= ~bit;
+            if (!u->keys_down && a->g.hold_mask)
+                tg_hold_chord(&a->g, 0, 0);
+        }
+        return;
+    }
     if (u->page == TU_PG_SAVE || u->page == TU_PG_LOAD) {
         int wi = tu_white_index(note);
         if (down && wi >= 0 && wi < TP_SLOTS) {

@@ -424,6 +424,23 @@ static void test_controls(void)
     run_ms(100);
     /* keys: a tap sets the root (at the next chord), two held a chord */
     int root = app.g.root;
+    /* HOME: a key plays, nothing else; the composer's melody rests while it is down and two bars on */
+    press(TU_B_HOME);
+    tu_key(&ui, 60, true);
+    tu_key(&ui, 64, true);
+    CHECK(app.hand_n == 2 && ta_hand_on(&app), "two keys play");
+    CHECK(!app.g.hold_mask, "no chord held from HOME");
+    CHECK(!app.mel_on[0] && !app.mel_on[1] && !app.mel_on[2] && !app.mel_on[3], "the composer's note ended");
+    run_ms(3000);
+    CHECK(!app.mel_on[0] && !app.mel_on[1] && !app.mel_on[2] && !app.mel_on[3], "the composer's melody rests");
+    press(TU_B_SCL);                                 /* (let go on another page: the note still ends) */
+    tu_key(&ui, 60, false);
+    tu_key(&ui, 64, false);
+    CHECK(app.hand_n == 0 && app.hand_rest > 0, "let go: the rest runs");
+    CHECK(app.g.root == root && app.g.root_req < 0, "the root stays");
+    for (int i = 0; i < 400 && ta_hand_on(&app); ++i)
+        run_ms(50);
+    CHECK(!ta_hand_on(&app), "the melody back to the composer");
     tu_key(&ui, 55, true);                           /* G3 */
     tu_key(&ui, 55, false);
     CHECK(app.g.root_req == 7 || app.g.root == 7, "a tap asks for G");
@@ -544,7 +561,9 @@ static void test_reverb_page(void)
     press(TU_B_GLO);
     press(TU_B_GLO);
     CHECK(ui.page == TU_PG_FX, "GLO, GLO: the REVERB page (%d)", ui.page);
-    int st = ta_lib_style(app.item), own = ta_piece_reverb(st);
+    int st = ta_lib_style(app.item);
+    /* (a manner may bring its own, as the piece loads) */
+    int own = st >= 0 && app.g.style && app.g.style->reverb ? app.g.style->reverb - 1 : ta_piece_reverb(st);
     CHECK(app.rev_type == own && app.rev_size == ta_reverb_type(own)->size, "the piece's own reverb, %s (%d %d)",
           ta_reverb_type(own)->name, app.rev_type, app.rev_size);
     ta_set_reverb_type(&app, TG_REV_ROOM);

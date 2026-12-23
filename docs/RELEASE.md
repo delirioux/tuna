@@ -1,8 +1,16 @@
-# Tuna 1.2
+# Tuna 1.3
 
 Generative music on the FM-1, composed as it plays.
 
-New in 1.2, the player:
+New in 1.3, play along:
+
+- The keys play: the melody in the piece's own sound, one note or chords, exactly as pressed. The composer's melody
+  rests while you play and for two bars after; bass, chords and drums play on. Works stopped, too.
+- Tapping a root and holding a chord moved to the SCL page.
+- Smoother melodies: on the beat no more notes a semitone off the chord, except in modern pieces, the blues and
+  passages in a colour scale. The same seed can so play a slightly different melody than in 1.2.
+
+From 1.2, the player:
 
 - Seeds sorted by the type of work: OCT+ walks through a composer's fugues, then chorales, then gigues, the screen
   saying where you are ("FUGUE 17/86").

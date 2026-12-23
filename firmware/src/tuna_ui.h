@@ -71,6 +71,7 @@ typedef struct {
     bool rec_down, rec_done;
     int fav_browse;                       /* browsing the favourites: the one pointed at, -1: the library */
     int prefs_ms;                         /* the preferences changed and stopped: written after 2 s of quiet */
+    uint32_t keys_live;                   /* the keys playing the melody */
     uint32_t keys_down;                   /* bit (note - TU_KEY_LO) */
     int key_gesture;                      /* keys pressed since all were up: 1 = a tap sets the root */
     int key_first;

@@ -14,7 +14,8 @@ the falling notes.
 | Tempo / volume | **SELECT** / **MASTER** |
 | Another piece | **PRESETS**: piece by piece; **ALGORITHM**: a whole era (or decade) at a time. Playing, it comes in at the next half of the period |
 | The next seed | **OCT-** / **OCT+**: 256 a composer, sorted by the type of work ("FUGUE 17/86") |
-| The root, a chord | **Keys**: tap one, the root from the next chord; hold several, that chord while held |
+| Play along | **Keys**: they play the melody, chords too; the composer's melody rests while you play and two bars on |
+| The root, a chord | **SCL**, then the **keys**: tap one, the root from the next chord; hold several, that chord while held |
 | Calm to busy | HOME, KNOB 4: **MOOD**, every part at once |
 | Chaos | HOME, KNOB 1 to 3: **RHYTHM**, **PITCH**, **DENSITY** (0: the composer exactly) |
 | Lock the phrase | **REC**: the phrase locked (deja vu) / the composer's own again |

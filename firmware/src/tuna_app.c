@@ -68,9 +68,27 @@ static int item_of_style(int style)
 }
 
 /* ---- the sound and the screen ---------------------------------------------------------------------- */
+static bool hand_holds(const tuna_app *a, int note)
+{
+    for (int k = 0; k < 27; ++k)
+        if (a->hand_note[k] == note)
+            return true;
+    return false;
+}
+
 static void on_event(void *ctx, const tg_event *e)
 {
     tuna_app *a = ctx;
+    if (e->part == TG_PART_MELODY && e->type == TG_EV_NOTE && !a->hand_now) {
+        if (e->on && ta_hand_on(a))
+            return;                              /* the player has the melody: the composer's rests */
+        if (!e->on && hand_holds(a, e->note))
+            return;                              /* (its release never ends a key held) */
+    }
+    if (e->part == TG_PART_MELODY && e->type == TG_EV_NOTE) {
+        uint32_t bit = 1u << (e->note & 31u), *w = &a->mel_on[(e->note & 127u) >> 5];
+        *w = e->on && !a->hand_now ? *w | bit : *w & ~bit;
+    }
     if (a->sound && (a->local || (e->type == TG_EV_NOTE && !e->on)))
         a->sound(a->sound_ctx, e);               /* (local off: note-offs still go, nothing hangs) */
     tmi_event(&a->midi, e, a->frame + e->offset);
@@ -92,6 +110,42 @@ bool ta_feed_pop(tuna_app *a, ta_note *n)
     *n = a->feed[a->feed_r % TA_FEED];
     a->feed_r = (uint8_t)(a->feed_r + 1);
     return true;
+}
+
+/* ---- the melody by hand ------------------------------------------------------------------------------- */
+bool ta_hand_on(const tuna_app *a) { return a->hand_n > 0 || a->hand_rest > 0; }
+
+static void hand_emit(tuna_app *a, int note, bool on)
+{
+    tg_event e = {TG_PART_MELODY, (uint8_t)note, (uint8_t)(on ? 100 : 0), on, 0, TG_EV_NOTE, 0, 0};
+    if (on)
+        e.value = (int16_t)tg_tune_of(&a->g, note);
+    a->hand_now = true;
+    on_event(a, &e);
+    a->hand_now = false;
+}
+
+void ta_hand_key(tuna_app *a, int key, int note, bool down)
+{
+    if (key < 0 || key >= 27)
+        return;
+    if (a->hand_note[key] >= 0) {                /* let go (or struck again) */
+        int was = a->hand_note[key];
+        a->hand_note[key] = -1;
+        a->hand_n--;
+        hand_emit(a, was, false);
+        if (!a->hand_n && a->playing && a->g.bpm > 1.0f)
+            a->hand_rest = (int32_t)(2.0f * (float)a->g.beats_per_bar * 60.0f / a->g.bpm * a->sample_rate);
+    }
+    if (!down || note < 0 || note > 127)
+        return;
+    if (!ta_hand_on(a))                          /* taking over: what the composer holds ends */
+        for (int n = 0; n < 128; ++n)
+            if (a->mel_on[n >> 5] & (1u << (n & 31)))
+                hand_emit(a, n, false);
+    a->hand_note[key] = (int16_t)note;
+    a->hand_n++;
+    hand_emit(a, note, true);
 }
 
 static void apply_req(tuna_app *a);
@@ -214,6 +268,8 @@ void ta_init(tuna_app *a, float sample_rate, uint32_t seed)
     a->seed = seed % TA_SEEDS;
     a->rnd = seed * 2654435761u + 0x6d2b79f5u;
     a->manner_fix = -1;
+    for (int k = 0; k < 27; ++k)
+        a->hand_note[k] = -1;
     a->radio_min = 5;
     a->pending = -1;
     a->seed_req = -1;
@@ -354,6 +410,7 @@ void ta_play(tuna_app *a, bool on)
         a->blocks = 0;
         tmi_start(&a->midi, a->frame);
     } else {
+        a->hand_rest = 0;
         all_off(a);
         tmi_stop(&a->midi, a->frame);
         if (a->pending >= 0) {
@@ -588,6 +645,8 @@ void ta_process(tuna_app *a, int frames)
         a->blocks++;
         a->frame += (uint32_t)n;
         frames -= n;
+        if (!a->hand_n && a->hand_rest > 0)
+            a->hand_rest = a->hand_rest > n ? a->hand_rest - n : 0;
         retune(a);
         /* the clock lost (half a second without a pulse): stop, never a note left hanging */
         if (a->clock_in && a->ck_run && (a->ck_idle += (uint32_t)n) > (uint32_t)(a->sample_rate * 0.5f)) {

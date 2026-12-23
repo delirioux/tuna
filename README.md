@@ -73,7 +73,7 @@ preset and let it drift, from still and ambient to driving and rhythmic.
 | SELECT / MASTER | tempo / volume |
 | PRESETS / ALGORITHM | the library: piece by piece, or a whole era (or decade) at a time; playing, the new piece comes in at the next half of the period. Each piece brings its own tempo, key, percussion, evolution and reverb type, and a new random seed |
 | KNOB 1–4 | the page's four cards; on HOME the chaos knobs RHYTHM, PITCH, DENSITY (0 is the composer exactly, on melody, bass and pad, each in its own way) and MOOD, calm to busy |
-| keys | tap one: the root (from the next chord); hold several: that chord, while held; on SAVE / LOAD the 16 white keys are the slots |
+| keys | play the melody in its own sound, as pressed; the composer's melody rests while you play and for two bars after; on SCL tap one: the root (from the next chord), hold several: that chord, while held; on SAVE / LOAD the 16 white keys are the slots |
 | OCT− / OCT+ | the seed (256, a new one at every power-on, sorted by the type of work): the next piece, playing from the next half of the period; on SAVE, LOAD and SEQ: back / do it |
 | REC | memory: the phrase locked (deja vu) / the composer's own; held: the piece a favourite (held again: no longer) |
 | HOME | the falling notes; held: the menu (colour, style, radio and its minutes) |
@@ -97,7 +97,7 @@ preset and let it drift, from still and ambient to driving and rhythmic.
 | 11 | Consonant by default: dissonance only where it is the composer's signature | |
 | 12 | Longer form: half and full cadences, themes that return, sections, an arc over minutes | |
 | 13 | Hands on the instruments: the knobs on one part (level, brightness, envelope, instrument), mute and solo | |
-| 14 | Synth session: a button held, the keys play in the key | |
+| 14 | Play along: the keys play the melody | done |
 | 15 | Sound: Felucca's HALL reverb, the second core, a lighter choir | |
 
 ## Building and testing

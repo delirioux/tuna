@@ -60,6 +60,11 @@ typedef struct {
     void (*sound)(void *ctx, const tg_event *e);
     void *sound_ctx;
     bool local;                           /* the FM-1's own sound (off: MIDI only) */
+    int16_t hand_note[27];                /* the melody played on the keys: the note each key sounds, -1 none */
+    uint32_t mel_on[4];                   /* the composer's melody notes sounding, a bit each */
+    int hand_n;                           /* keys sounding */
+    int32_t hand_rest;                    /* frames the composer's melody still rests after the last key */
+    bool hand_now;                        /* the note going out is the player's (the glue: polyphonic) */
     tmi_out midi;                         /* MIDI out (tuna_midi.h): the host sends what it queues */
     uint32_t frame;                       /* audio frames since start, the MIDI time stamps */
     tr_reso reso;                         /* the resonator (tuna_reso.h): the host runs it on its mix */
@@ -126,6 +131,9 @@ void ta_set_sound(tuna_app *a, void (*fn)(void *ctx, const tg_event *e), void *c
 void ta_set_store(tuna_app *a, const tp_store *s);
 
 /* the library */
+/* the melody by hand: key 0..26, a MIDI note. The composer's melody rests while keys are down and two bars on */
+void ta_hand_key(tuna_app *a, int key, int note, bool down);
+bool ta_hand_on(const tuna_app *a);
 int ta_lib_count(void);
 int ta_lib_group(int item);               /* 0: TUNA, 1..9: the eras */
 int ta_lib_first(int group);              /* the group's first item */

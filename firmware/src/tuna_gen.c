@@ -1296,6 +1296,15 @@ static void motif_segment(tg_gen *g, beat_pos b, int *seg, int *t)
     *t = rel < 0 ? 0 : rel % len;
 }
 
+/* the composers whose melodies keep to the chord on every beat: not the moderns, nor the blues with its blue notes,
+ * nor a period in a colour scale */
+static bool melody_smooth(const tg_gen *g)
+{
+    if (g->plan_wt || g->period_scale >= 0)
+        return false;
+    return !g->style || (g->style->vocab != TG_VOC_MODERN && g->style->vocab != TG_VOC_BLUES);
+}
+
 static void melody_tick(tg_gen *g, beat_pos b, float x2, int velocity, int offset, tg_event_fn fn, void *ctx)
 {
     if (g->mel_mode == TG_MEL_CHANT) {
@@ -1635,6 +1644,24 @@ static void melody_tick(tg_gen *g, beat_pos b, float x2, int velocity, int offse
                     g->orn_n = 3;
                     note = up;
                 }
+            }
+        }
+        else if (b.on_beat && melody_smooth(g)) {
+            /* the other beats: no note a semitone off a chord tone (a fourth over a major chord, a leading note
+             * over the tonic): on to the chord tone it leans on, the way the line goes. Passing notes a tone
+             * away, and everything between the beats, stay */
+            const uint16_t all = chord_mask(&g->chord, g->chord.n);
+            if (!in_mask(all, note, g->root) && (in_mask(all, note - 1, g->root) || in_mask(all, note + 1, g->root))) {
+                int to = k > 0 ? note + 1 : note - 1;
+                if (!in_mask(all, to, g->root))
+                    to = k > 0 ? note - 1 : note + 1;
+                if (to == g->mel_note && k != 0) {              /* (never a step turned into a repeat) */
+                    int on = mask_step(all, g->root, note, k > 0 ? 1 : -1);
+                    if (on >= lo && on <= hi)
+                        to = on;
+                }
+                if (to >= lo && to <= hi)
+                    note = to;
             }
         }
         int min_ticks = g->mel_min_ticks;
@@ -2670,6 +2697,11 @@ void tg_set_root(tg_gen *g, int pc)
     } else {
         g->root_req = pc;
     }
+}
+
+int tg_tune_of(const tg_gen *g, int note)
+{
+    return g->tuning ? tt_tuning_cents10_key(g->tuning, note - g->tune_root, scale_is_minor(g->home_scale)) : 0;
 }
 
 static void root_apply(tg_gen *g)

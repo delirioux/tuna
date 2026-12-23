@@ -87,6 +87,7 @@ typedef struct {
 
 void tu_init(tuna_ui *u, tuna_app *a);
 void tu_knob(tuna_ui *u, int knob, int delta);
+int tu_knob_steps(const tuna_ui *u, int knob);   /* its value's steps from end to end, 0: a list */
 void tu_button(tuna_ui *u, int button, bool down);
 void tu_key(tuna_ui *u, int note, bool down);
 void tu_tick(tuna_ui *u, int ms);         /* timers and the particles; call every frame */

@@ -1,6 +1,11 @@
-# Tuna 1.3
+# Tuna 1.3.1
 
 Generative music on the FM-1, composed as it plays.
+
+New in 1.3.1:
+
+Faster knobs: a quick turn goes up to eight times as far on wide values (the tempo, the seeds, levels and percentages);
+a slow turn is a step a click as ever. The library, instruments and other lists stay a step a click at any speed.
 
 New in 1.3, play along:
 

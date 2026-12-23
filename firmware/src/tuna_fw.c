@@ -15,6 +15,7 @@
  * Parts to tracks: bass 1, melody 2, the third part 3, drums and timpani 4 (the DRUM engine: GM notes; the
  * timpani are its toms, the kit retuned so that GM 45 sounds the dominant and GM 48 the tonic), as in
  * tests/tuna_felucca.c, which renders the same mapping on the host. */
+#include "knob_accel.h"
 #include "tuna_app.h"
 #include "tuna_ui.h"
 #include "tuna_ui.c"
@@ -323,6 +324,7 @@ static void tf_init(void)
 /* ---- the main loop ---------------------------------------------------------------------------------- */
 /* the panel into Tuna's controls; the audio ISR held off while each acts */
 static uint32_t tf_notes_prev;
+static knob_accel_t tf_acc[NE];                          /* the knobs' speed */
 static void tf_input(void)
 {
     uint32_t released = 0, pressed = fm1_input_edges(&released), b, k;
@@ -352,7 +354,7 @@ static void tf_input(void)
         if (s) {
             fm1_irq_off();
             ta_stir(&tf_app, fm1_ticks());
-            tu_knob(&tf_ui, KNOB[k], s);
+            tu_knob(&tf_ui, KNOB[k], knob_accel(&tf_acc[k], fm1_ms, s, tu_knob_steps(&tf_ui, KNOB[k])));
             fm1_irq_on();
         }
     }

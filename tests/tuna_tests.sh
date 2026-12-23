@@ -34,6 +34,8 @@ cc -O2 -Wall -Ifirmware/src -o build/host/tuna_midi_test tests/tuna_midi_test.c 
 build/host/tuna_midi_test
 cc -O2 -Wall -fno-builtin -o build/host/tuna_libm_test tests/tuna_libm_test.c -lm
 build/host/tuna_libm_test
+cc -std=c11 -O2 -Wall -Wextra -Werror -Ifirmware/src -o build/host/knob_accel_test tests/knob_accel_test.c
+build/host/knob_accel_test
 sh tests/tuna_ui_test.sh build/tuna_ui
 # the firmware's side: Tuna's modules as the FM-1 builds them (no C library, single-precision floats only), for
 # a CPU like it; they may need nothing from outside but memcpy and memset (Felucca's libc.c)

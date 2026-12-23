@@ -84,5 +84,20 @@ check("a slot saved while stopped reaches the flash", w.web_flash_writes_count()
 w.web_tuna_seed(123456);
 check("the page's seed at switch-on (one of 256)", w.web_tuna_seed_now() === 123456 % 256);
 
+// the knobs: a slow turn a step a detent, a fast one further, the other way and after a rest a step again
+{
+  const turn = (e, n, sec) => { for (let i = 0; i < Math.abs(n); i++) { w.web_enc(e, Math.sign(n)); run(sec); } };
+  const bpm = () => w.web_da_bpm();
+  turn(EN.SELECT, -60, 0.011); run(0.5);           // (down, clear of the top)
+  let was = bpm();
+  turn(EN.SELECT, 8, 0.1);
+  check(`SELECT, 8 slow detents: +8 BPM (${was} -> ${bpm()})`, bpm() === was + 8);
+  run(0.5); was = bpm();
+  turn(EN.SELECT, 8, 0.011);
+  check(`SELECT, 8 fast detents: further (${was} -> ${bpm()})`, bpm() >= was + 20);
+  was = bpm(); turn(EN.SELECT, -1, 0.011);
+  check(`the other way: one step (${was} -> ${bpm()})`, bpm() === was - 1);
+}
+
 console.log(fails ? `tuna emu: ${fails} FAILED` : "tuna emu: all passed");
 process.exit(fails ? 1 : 0);

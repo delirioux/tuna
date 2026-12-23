@@ -521,6 +521,7 @@ EXPORT const char *web_tuna_piece(void) { return tf_app.item >= 0 ? ta_lib_name(
 EXPORT const char *web_tuna_era(void) { return tf_app.item >= 0 ? ta_group_name(ta_lib_group(tf_app.item)) : ""; }
 EXPORT uint32_t web_tuna_page(void) { return (uint32_t)tf_ui.page; }
 EXPORT uint32_t web_tuna_root(void) { return (uint32_t)tf_app.g.root; }
+EXPORT uint32_t web_da_bpm(void) { return (uint32_t)(tf_app.g.bpm + 0.5f); }
 /* the page's own random seed at switch-on (the browser's ADC and timer are not random) */
 EXPORT void web_tuna_seed(uint32_t s)
 {

@@ -1132,6 +1132,23 @@ static void tu_lib_turn(tuna_ui *u, int d, bool era)
     ta_select(a, to);
 }
 
+/* how many steps the knob's value has from end to end (0: a list, a switch), for the faster turns (knob_accel.h) */
+int tu_knob_steps(const tuna_ui *u, int k)
+{
+    const int pct = 50;                          /* 0..100 in twos */
+    int c = k - TU_K1;
+    if (k == TU_K_SELECT) return 280;            /* the tempo */
+    if (c < 0 || c > 3) return 0;
+    switch (u->page) {
+    case TU_PG_HOME: case TU_PG_MIX: return pct;
+    case TU_PG_LIB: return c == 2 ? 256 : 0;     /* the seeds */
+    case TU_PG_TIME: return c == 1 || c == 2 ? pct : 0;
+    case TU_PG_EVOLVE: return c == 2 ? pct : 0;
+    case TU_PG_FX: case TU_PG_RESO: return c < 3 ? pct : 0;
+    default: return 0;
+    }
+}
+
 void tu_knob(tuna_ui *u, int k, int d)
 {
     tuna_app *a = u->app;

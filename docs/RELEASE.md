@@ -1,6 +1,10 @@
-# Tuna 1.3.1
+# Tuna 1.3.2
 
 Generative music on the FM-1, composed as it plays.
+
+New in 1.3.2:
+
+A video of Tuna on [The Firmware Hub](https://thefirmwarehub.com). The firmware itself plays and works as 1.3.1.
 
 New in 1.3.1:
 

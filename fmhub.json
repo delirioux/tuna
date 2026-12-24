@@ -6,6 +6,7 @@
   ],
   "play": "https://delirioux.github.io/tuna/try/",
   "cheat": "https://github.com/delirioux/tuna/blob/main/docs/CHEATSHEET.md",
+  "video": "https://raw.githubusercontent.com/delirioux/tuna/main/docs/tuna-video.mp4",
   "image": "docs/card.png",
   "color": "#2BA6E8",
   "sounds": "CC0: Versilian Studios' VSCO-2 CE and VCSL (Kawai piano, flute, tenor sax); drums synthesized by Felucca's tools/gen_waves.py (Hügelton Sample Pack, GPL-3.0-only)"

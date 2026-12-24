@@ -44,8 +44,7 @@ What Tuna holds:
   Werckmeister, Pythagorean, just and user-defined tunings.
 - The chaos knobs RHYTHM, PITCH and DENSITY, and MOOD; a tapped key sets the root, held keys the chord; the seed on
   OCT− / OCT+; REC locks the phrase.
-- A sequencer: freeze what you hear into an editable pattern of up to 384 notes, with trig conditions, parameter
-  locks and an evolution timer.
+- A sequencer: freeze what you hear into a loop of up to 384 notes and transpose it, and an evolution timer.
 - 16 slots that save the whole state and play back exactly the music that was saved.
 - MIDI out with every part on its own channel, and clock; a resonator of sympathetic strings tuned to the harmony.
 - In the browser: the same firmware on a simulated FM-1.

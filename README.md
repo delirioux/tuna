@@ -1,6 +1,6 @@
 **Patched for FM-1 units with the new chipset.**
 
-**[Quick cheat sheet](docs/CHEATSHEET.md): every control and what it does.**
+**[Quick cheat sheet](https://delirioux.github.io/tuna/cheatsheet/): every control and what it does.**
 
 # Tuna
 
@@ -46,9 +46,8 @@ preset and let it drift, from still and ambient to driving and rhythmic.
 - **Odd meters and grouped beats**: 3+3+2, 5/4, 7/8 and the like.
 - **Tunings**: equal, meantone, Werckmeister, Pythagorean, just, and user-defined.
 - **8 character presets** without a composer, from STILL to DRIVE.
-- **Sequencer**: freeze the period you hear into an editable pattern of up to 384 notes; trig
-  conditions and up to 3 parameter locks per step; an evolution timer that builds an energy arc
-  and modulates.
+- **Sequencer**: freeze the period you hear into a loop of up to 384 notes and transpose it; an evolution
+  timer that builds an energy arc and modulates.
 - **16 slots** that save the whole state and play back exactly the music that was saved.
 - **Seeds sorted by the type of work**: each composer's 256 pieces in a block per manner, so OCT+ walks through
   the fugues, then the chorales, then the gigues, the screen saying where you are ("FUGUE 17/86").

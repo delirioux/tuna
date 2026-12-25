@@ -10,7 +10,9 @@
  *          bass does not pump the band; its make-up gain fixed
  * Integers only (the audio ISR) */
 #define TUM_LEN 2048u
-static int16_t tum_line[TUM_LEN] __attribute__((section(".pool")));
+/* the room's line: the start of the SLICER's recordings (slicer.c sl_buf), which Tuna never makes (sl_lent) */
+typedef char tum_line_fits[TUM_LEN <= NTRK * SL_LEN ? 1 : -1];
+#define tum_line (&sl_buf[0][0])
 static volatile uint8_t tum_glue, tum_room;             /* GLUE 0..2, ROOM 0..100 (tuna_fw.c) */
 static struct {
     uint32_t w;

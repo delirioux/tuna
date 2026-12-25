@@ -560,6 +560,15 @@ static void test_reverb_page(void)
     tu_goto_page(&ui, TU_PG_HOME);
     press(TU_B_GLO);
     press(TU_B_GLO);
+    press(TU_B_GLO);
+    CHECK(ui.page == TU_PG_MASTER && app.glue == TA_GLUE_OFF, "GLO x3: the MASTER page, GLUE OFF (%d %d)", ui.page, app.glue);
+    tu_knob(&ui, TU_K1, 1);
+    CHECK(app.glue == TA_GLUE_SOFT && app.prefs_dirty, "K1: GLUE SOFT, kept to be written");
+    shot("master");
+    for (int t = 0; t < 2500; t += 16) tu_tick(&ui, 16);
+    CHECK(!app.prefs_dirty, "GLUE written, stopped, after 2 s");
+    press(TU_B_GLO);
+    press(TU_B_GLO);
     CHECK(ui.page == TU_PG_FX, "GLO, GLO: the REVERB page (%d)", ui.page);
     int st = ta_lib_style(app.item);
     /* (a manner may bring its own, as the piece loads) */
@@ -795,6 +804,12 @@ static void test_player(void)
     ta_set_store(&app2, &store);
     CHECK(app2.fav_n == 1 && ta_fav_item(&app2, 0) == reggae && app2.fav[0].seed == 3 && app2.radio == TA_RADIO_ERA &&
               app2.radio_min == 7, "the favourites and the radio after a restart");
+    CHECK(app2.glue == TA_GLUE_SOFT, "GLUE after a restart (%d)", app2.glue);
+    mem_n[TP_PREFS_GROUP]--;                       /* (a 1.3 record: no GLUE at its end) */
+    ta_init(&app2, SR, 3);
+    ta_set_store(&app2, &store);
+    CHECK(app2.fav_n == 1 && app2.radio_min == 7 && app2.glue == TA_GLUE_OFF, "a 1.3 record: all there, GLUE OFF");
+    mem_n[TP_PREFS_GROUP]++;
     /* the radio: another piece of the era after its minutes, at a cadence */
     ta_radio_set(&app, TA_RADIO_ERA, 1);
     ta_select(&app, bach);

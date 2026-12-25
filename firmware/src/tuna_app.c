@@ -978,6 +978,15 @@ void ta_radio_set(tuna_app *a, int mode, int minutes)
     a->radio_min = (uint8_t)minutes;
 }
 
+/* MASTER's GLUE, kept with the preferences */
+void ta_glue_set(tuna_app *a, int glue)
+{
+    glue = glue < 0 ? 0 : glue >= TA_GLUES ? TA_GLUES - 1 : glue;
+    if (glue != a->glue)
+        a->prefs_dirty = true;
+    a->glue = (uint8_t)glue;
+}
+
 /* the next piece: another one of the era (or of the whole library), drawn */
 static void radio_next(tuna_app *a)
 {
@@ -994,7 +1003,8 @@ static void radio_next(tuna_app *a)
 }
 
 /* ---- the preferences: their own storage object --------------------------------------------------------------
- * "TPF1", radio, minutes, the favourites' count, then each favourite: its name's length, the name, the seed */
+ * "TPF1", radio, minutes, the favourites' count, then each favourite: its name's length, the name, the
+ * seed; then GLUE (1.4; a record without it: OFF) */
 static int prefs_encode(const tuna_app *a, uint8_t *b, int max)
 {
     int k = 0;
@@ -1013,6 +1023,9 @@ static int prefs_encode(const tuna_app *a, uint8_t *b, int max)
         k += n;
         b[k++] = a->fav[i].seed;
     }
+    if (k >= max)
+        return TP_ERR_SPACE;
+    b[k++] = a->glue;
     return k;
 }
 
@@ -1034,12 +1047,15 @@ static void prefs_decode(tuna_app *a, const uint8_t *b, int n)
         k += len;
         f->seed = b[k++];
     }
+    if (a->fav_n == count && k < n && b[k] < TA_GLUES)
+        a->glue = b[k];
 }
 
 static void prefs_load(tuna_app *a)
 {
     a->radio = TA_RADIO_OFF;
     a->radio_min = 5;
+    a->glue = TA_GLUE_OFF;                        /* (the composers' own dynamics) */
     a->fav_n = 0;
     a->prefs_dirty = false;
     if (!a->store.load)

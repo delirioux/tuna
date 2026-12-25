@@ -394,6 +394,8 @@ static void tf_service(void)
             tf_level_set[k] = tf_app.level[k];
         }
     tf_rev_set = tf_app.reverb;
+    tum_room = tf_app.reverb;                      /* (the mix bus: tuna_master.c) */
+    tum_glue = tf_app.glue;
     if (tf_hand && !ta_hand_on(&tf_app)) {
         fm1_irq_off();
         if (!ta_hand_on(&tf_app)) {
@@ -438,7 +440,7 @@ static void tf_leds(void)
         [TU_PG_HOME] = B_HOME, [TU_PG_LIB] = B_FX, [TU_PG_KEY] = B_SCL, [TU_PG_TIME] = B_EDIT, [TU_PG_PARTS] = B_EDIT,
         [TU_PG_EVOLVE] = B_ARP, [TU_PG_SEQ] = B_SEQ, [TU_PG_MIX] = B_GLO, [TU_PG_FX] = B_GLO, [TU_PG_SAVE] = B_SAVE,
         [TU_PG_LOAD] = B_SAVE, [TU_PG_MENU] = B_HOME, [TU_PG_MIDI] = B_ENV, [TU_PG_RESO] = B_LFO,
-        [TU_PG_CHAOS] = B_EDIT};
+        [TU_PG_CHAOS] = B_EDIT, [TU_PG_MASTER] = B_GLO};
     static uint8_t ready;
     uint8_t nl[FM1_NCOL] = {0}, nd[FM1_NCOL] = {0};
     uint32_t k, c;

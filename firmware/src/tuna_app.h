@@ -79,6 +79,7 @@ typedef struct {
     ta_fav fav[TA_FAVS];
     int fav_n;
     bool prefs_dirty;                     /* changed since written (written while stopped: ta_prefs_flush) */
+    uint8_t glue;                         /* MASTER's GLUE, the mix's compressor: TA_GLUE_* (tuna_master.c) */
     uint8_t radio, radio_min;             /* TA_RADIO_*, minutes a piece plays */
     uint32_t radio_frames;                /* frames the piece has played */
     /* MIDI clock in: tempo and phase follow the clock's pulses */
@@ -122,6 +123,8 @@ void ta_fav_play(tuna_app *a, int i);                          /* select it (pla
 void ta_radio_set(tuna_app *a, int mode, int minutes);
 /* the preferences: read at start (ta_set_store), written while stopped when changed (the host's main loop):
  * TP_OK, nothing to do or not now (playing) 1, or TP_ERR_* */
+enum { TA_GLUE_OFF, TA_GLUE_SOFT, TA_GLUE_FULL, TA_GLUES };
+void ta_glue_set(tuna_app *a, int glue);
 int ta_prefs_flush(tuna_app *a);
 /* MIDI clock in: on, and a real-time message (0xF8 clock, 0xFA start, 0xFB continue, 0xFC stop) at frame */
 void ta_clock_in_set(tuna_app *a, bool on);

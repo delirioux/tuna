@@ -14,6 +14,7 @@
  * real number comes from the FM-1 in phase 8. */
 #define main hostsim_main
 #include "hostsim.c"
+static void tf_midi_rt(uint32_t s, uint32_t ms) { (void)s; (void)ms; }     /* (tuna_fw.c: MIDI clock in) */
 #undef main
 #include "tuna_gen.h"
 #include "tuna_reso.h"
@@ -317,6 +318,8 @@ static void setup(const piece_t *p)
             apply_family(k, gen.style->orch[0][k], true);
     host_drums(&trk[3]);
     trk[3].p[P_LEVEL] = p->level[3] ? p->level[3] : 96;
+    tum_room = p->rev;                               /* (the mix bus, tuna_master.c) */
+    tum_glue = (uint8_t)env_int("GLUE", 1);
     tune_timpani(&trk[3], gen.root);
     if (gen.perc_mode == TG_PERC_GROOVE && gen.style && gen.style->groove) {   /* the groove's own kit */
         int16_t e[8];

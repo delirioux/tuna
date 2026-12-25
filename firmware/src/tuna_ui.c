@@ -136,7 +136,8 @@ static const char *const TU_PERC_NAMES[] = {"OFF", "PERIOD", "KIT", "PATTERN", "
 static const char *const TU_DEJA_NAMES[TA_DV_COUNT] = {"OFF", "OWN", "LOCK"};
 static const char *const TU_PAGE_NAMES[TU_PAGES] = {"HOME", "LIBRARY", "KEY", "TIME", "PARTS", "EVOLVE", "FREEZE",
                                                  "MIX", "REVERB", "SAVE", "LOAD", "MENU", "MIDI", "RESONATOR",
-                                                 "CHAOS"};
+                                                 "CHAOS", "MASTER"};
+static const char *const TU_GLUE[TA_GLUES] = {"OFF", "SOFT", "FULL"};
 const char *tu_page_name(int page) { return page >= 0 && page < TU_PAGES ? TU_PAGE_NAMES[page] : ""; }
 #define TU_NAMES_N(a) ((int)(sizeof a / sizeof a[0]))
 
@@ -343,6 +344,10 @@ static void tu_page_cards(tuna_ui *u, tu_card *c)
         tu_card_int(&c[1], "SIZE", a->rev_size, 0, 100);
         tu_card_int(&c[2], "DAMP", a->rev_damp, 0, 100);
         tu_card_text(&c[3], "TYPE", ta_reverb_type(a->rev_type)->card, -1);
+        break;
+    case TU_PG_MASTER:
+        tu_card_text(&c[0], "GLUE", TU_GLUE[a->glue % TA_GLUES], a->glue * 500);
+        c[1].off = c[2].off = c[3].off = true;
         break;
     case TU_PG_SAVE:
     case TU_PG_LOAD: {
@@ -855,6 +860,15 @@ static void tu_panel_fx(tuna_ui *u)
     cv_text_on(20, 92, &AF_M, ta_reverb_type(a->rev_type)->name, T_THEME, T_SURF);
 }
 
+/* MASTER: what GLUE does to the whole mix */
+static void tu_panel_master(tuna_ui *u)
+{
+    static const char *const W[TA_GLUES] = {"THE MIX AS IT IS", "LOUD AND SOFT A LITTLE CLOSER", "LOUD AND SOFT CLOSER"};
+    cv_text_on(20, 8, &AF_S, "THE WHOLE MIX", T_MID, T_SURF);
+    cv_text_on(20, 34, &AF_M, TU_GLUE[u->app->glue % TA_GLUES], T_THEME, T_SURF);
+    cv_text_on(20, 64, &AF_S, W[u->app->glue % TA_GLUES], T_TEXT, T_SURF);
+}
+
 /* SAVE and LOAD: the 16 slots as the 16 white keys, in 4 rows */
 static void tu_panel_slots(tuna_ui *u)
 {
@@ -972,6 +986,7 @@ static void tu_draw_panel(tuna_ui *u)
         case TU_PG_SEQ: tu_panel_seq(u); break;
         case TU_PG_MIX: tu_panel_mix(u); break;
         case TU_PG_FX: tu_panel_fx(u); break;
+        case TU_PG_MASTER: tu_panel_master(u); break;
         case TU_PG_SAVE: case TU_PG_LOAD: tu_panel_slots(u); break;
         case TU_PG_MENU: tu_panel_menu(u); break;
         case TU_PG_MIDI: tu_panel_midi(u); break;
@@ -1239,6 +1254,9 @@ void tu_knob(tuna_ui *u, int k, int d)
         else if (c == 2) a->rev_damp = (uint8_t)tu_clampi(a->rev_damp + 2 * d, 0, 100);
         else ta_set_reverb_type(a, ta_reverb_step(a->rev_type, d > 0 ? 1 : -1));   /* (its size and damping too) */
         break;
+    case TU_PG_MASTER:
+        if (c == 0) ta_glue_set(a, a->glue + (d > 0) - (d < 0));
+        break;
     case TU_PG_SAVE: case TU_PG_LOAD:
         if (c == 0) {
             u->slot = tu_wrap(u->slot + d, TP_SLOTS);
@@ -1381,7 +1399,7 @@ void tu_button(tuna_ui *u, int b, bool down)
     case TU_B_EDIT: tu_goto_page(u, u->page == TU_PG_TIME ? TU_PG_PARTS : u->page == TU_PG_PARTS ? TU_PG_CHAOS : TU_PG_TIME); break;
     case TU_B_ARP: tu_goto_page(u, TU_PG_EVOLVE); break;
     case TU_B_SEQ: tu_goto_page(u, TU_PG_SEQ); break;
-    case TU_B_GLO: tu_goto_page(u, u->page == TU_PG_MIX ? TU_PG_FX : TU_PG_MIX); break;
+    case TU_B_GLO: tu_goto_page(u, u->page == TU_PG_MIX ? TU_PG_FX : u->page == TU_PG_FX ? TU_PG_MASTER : TU_PG_MIX); break;
     case TU_B_SAVE: tu_goto_page(u, u->page == TU_PG_SAVE ? TU_PG_LOAD : TU_PG_SAVE); break;
     case TU_B_ENV: tu_goto_page(u, TU_PG_MIDI); break;
     case TU_B_LFO: tu_goto_page(u, TU_PG_RESO); break;

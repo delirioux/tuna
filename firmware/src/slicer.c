@@ -59,7 +59,11 @@ typedef struct {
     uint8_t rec_on;              /* recording this step */
 } sl_t;
 static sl_t sl[NTRK];
+#if FELUCCA_TUNA
+static uint8_t sl_lent = 1;      /* Tuna: sl_buf is its room's (tuna_master.c), so STUT never records */
+#else
 static uint8_t sl_lent;          /* perform.c has borrowed sl_buf: STUT plays live, records nothing */
+#endif
 
 static void slicer_start(void)   /* seq_start: the next block starts step 0 of every track */
 {

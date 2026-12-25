@@ -78,7 +78,7 @@ preset and let it drift, from still and ambient to driving and rhythmic.
 | OCT− / OCT+ | the seed (256, a new one at every power-on, sorted by the type of work): the next piece, playing from the next half of the period; on SAVE, LOAD and SEQ: back / do it |
 | REC | memory: the phrase locked (deja vu) / the composer's own; held: the piece a favourite (held again: no longer) |
 | HOME | the falling notes; held: the menu (colour, style, radio and its minutes) |
-| FX · SCL · EDIT · ARP · SEQ · GLO · SAVE | library (ERA turned below TUNA: the favourites; K4 the manner; the share code under the list) · key, scale, tuning, memory · time, then the parts, then which parts follow the chaos knobs · evolution · freeze · mix, then reverb (send, size, damping, type: BATHROOM, ROOM, HALL, CATHEDRAL, SPRING) · save, then load |
+| FX · SCL · EDIT · ARP · SEQ · GLO · SAVE | library (ERA turned below TUNA: the favourites; K4 the manner; the share code under the list) · key, scale, tuning, memory · time, then the parts, then which parts follow the chaos knobs · evolution · freeze · mix, then reverb (send, size, damping, type: BATHROOM, ROOM, HALL, CATHEDRAL, SPRING), then master (GLUE, the mix's compressor) · save, then load |
 | ENV · LFO | MIDI out, and CLOCK: off, out or in · the resonator |
 
 ## Roadmap

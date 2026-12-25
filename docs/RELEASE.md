@@ -1,6 +1,13 @@
-# Tuna 1.3.2
+# Tuna 1.4
 
 Generative music on the FM-1, composed as it plays.
+
+New in 1.4, the mix finished:
+
+- Stereo: a small room round the whole mix, its first reflections left and right (the REVERB page's SEND sets how much,
+  0 none), and a touch less boxy and more open on top.
+- GLUE, a compressor over the mix: GLO a third time, the MASTER page, KNOB 1. OFF (the composers' own dynamics), SOFT or
+  FULL; kept over power-off.
 
 New in 1.3.2:
 

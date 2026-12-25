@@ -43,6 +43,7 @@ touched only where Tuna hooks in (`felucca.c`, `main.c`, `audio.c`, `tools/build
 | `tuna_app` | the app state: library, playing, edits at the period's end, MIDI, resonator |
 | `tuna_midi` | MIDI out per part |
 | `tuna_reso` | the resonator, fixed point |
+| `tuna_master.c` | the mix bus (in `fx.c`'s `mix_block`, before MASTER): the room's first reflections, the fixed EQ, GLUE's compressor |
 | `tuna_ui` | Tuna's pages, drawn with Felucca's `gfx.c` |
 | `tuna_fw` | the firmware glue: panel, encoders, keys, LEDs, flash, USB MIDI, the audio hooks |
 | `tuna_libm`, `tuna_sys.h` | the five maths functions the firmware needs, and the freestanding declarations |

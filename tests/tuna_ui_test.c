@@ -700,6 +700,17 @@ static void test_manners(void)
     ta_seed_label(&app, lb, sizeof lb);
     snprintf(want, sizeof want, "%s 1/%u", tg_manner_name(B, 1), ta_manner_size(B, 1));
     CHECK(!strcmp(lb, want), "the label: %s (%s)", lb, want);
+    /* every manner's last number fits the header */
+    int cut = 0;
+    for (int it = 0; it < ta_lib_count(); ++it)
+        for (int st = ta_lib_style(it), m = 0; tg_manner_count(st) > 1 && m < tg_manner_count(st); ++m) {
+            snprintf(want, sizeof want, "%s %u/%u", tg_manner_name(st, m), ta_manner_size(st, m), ta_manner_size(st, m));
+            cut += text_w(&AF_S, want) > TU_MSG_W;
+        }
+    static const char *const MSG[] = {"THE MELODY IS YOURS", "NOT LOADED: SLOT 8", "NO ROOM IN SLOT 8", "PHRASE LOCKED",
+                                      "MEMORY: COMPOSER", "FAVOURITE REMOVED", "FAVOURITES FULL", "PLAY A PERIOD FIRST"};
+    for (unsigned m = 0; m < sizeof MSG / sizeof *MSG; ++m) cut += text_w(&AF_S, MSG[m]) > TU_MSG_W;
+    CHECK(!cut, "every seed label and message fits the header (%d cut)", cut);
     tu_knob(&ui, TU_K4, -1);
     CHECK(app.g.manner == 0 && app.seed == 0, "K4 back: the first manner's first seed (%u)", app.seed);
     /* OCT+ at a block's last seed: the next manner */

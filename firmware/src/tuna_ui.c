@@ -433,6 +433,8 @@ static void tu_draw_card(tuna_ui *u, int i, const tu_card *c)
 }
 
 /* ---- the header -------------------------------------------------------------------------------------- */
+#define TU_MSG_X 106                             /* a message in the header: from the tempo to the edge */
+#define TU_MSG_W (234 - TU_MSG_X)
 static void tu_draw_head(tuna_ui *u)
 {
     tuna_app *a = u->app;
@@ -453,15 +455,18 @@ static void tu_draw_head(tuna_ui *u)
     tu_icon_mid(54, TU_HEAD / 2, 16, ICON_TEMPO, T_MID, T_BG);
     tu_fmt_int(b, bpm);
     cv_text_on(72, CAP_IN(M, TU_HEAD), &AF_M, b, u->hot == TU_K_SELECT && u->hot_ms > 0 ? T_ACCENT : T_THEME, T_BG);
+    /* a message too long for the room before the icons ("SYMPHONY 12/64") has theirs too while it shows: its end is
+     * often its number (cv_text_fit: the host's layout lint reports one that is cut even so) */
+    bool wide = u->msg_ms > 0 && text_w(&AF_S, u->msg) > 180 - TU_MSG_X;
     if (u->msg_ms > 0) {
-        cv_free_text(106, CAP_IN(S, TU_HEAD), &AF_S, u->msg, T_TEXT, T_BG, 186 - 106);
+        cv_text_fit(TU_MSG_X, CAP_IN(S, TU_HEAD), &AF_S, u->msg, T_TEXT, T_BG, TU_MSG_W);
     } else if (a->pending >= 0) {
         int32_t x = cv_text_on(106, CAP_IN(S, TU_HEAD), &AF_S, "NEXT", T_ACCENT, T_BG) + 5;
         cv_free_text(x, CAP_IN(S, TU_HEAD), &AF_S, ta_lib_name(a->pending), T_TEXT, T_BG, 186 - x);
     }
-    if (g->frozen || g->freeze_req)
+    if (!wide && (g->frozen || g->freeze_req))
         tu_icon_mid(190, TU_HEAD / 2, 16, ICON_X_FREEZE, g->frozen ? T_THEME : T_MID, T_BG);
-    {
+    if (!wide) {
         static const uint8_t BAT[5] = {ICON_X_BAT0, ICON_X_BAT1, ICON_X_BAT3, ICON_X_BAT4, ICON_X_BAT_CHG};
         int lv = tu_clampi(u->batt, 0, 4);
         tu_icon_mid(214, TU_HEAD / 2, 24, BAT[lv], lv == 1 ? T_ACCENT : lv == 0 ? T_MID : T_THEME, T_BG);
@@ -585,7 +590,6 @@ static void tu_panel_favs(tuna_ui *u)
             cv_rrect(6, y, 228, rh - 2, 3, T_SEL, T_SURF);
         if (item >= 0 && item == a->item && a->fav[i].seed == (uint8_t)a->seed)
             tu_icon_mid(10, y + (rh - 2) / 2, 16, a->playing ? ICON_X_PLAY : ICON_X_STOP, sel ? T_INK : T_THEME, bg);
-        cv_free_text(30, y + CAP_IN(M, rh - 2), &AF_M, a->fav[i].name, fg, bg, 120);
         /* its manner and number (or its seed), from its code's end */
         char code[TA_CODE];
         const char *tail = "";
@@ -598,6 +602,9 @@ static void tu_panel_favs(tuna_ui *u)
                 letters += code[k] != '-';
             tail = code[k] == '-' ? code + k + 1 : code + k;
         }
+        /* the number whole; the name gives way */
+        int32_t nw = 228 - text_w(&AF_S, tail) - 6 - 30;
+        cv_free_text(30, y + CAP_IN(M, rh - 2), &AF_M, a->fav[i].name, fg, bg, nw < 120 ? nw : 120);
         cv_text_r(228, y + CAP_IN(S, rh - 2), &AF_S, tail, sel ? T_INK : T_MID, bg);
     }
     tu_panel_code(u);
@@ -1347,7 +1354,7 @@ void tu_button(tuna_ui *u, int b, bool down)
             u->rec_down = false;
             if (!u->rec_done) {
                 ta_set_deja(a, a->deja == TA_DV_LOCK ? TA_DV_STYLE : TA_DV_LOCK);
-                tu_msg(u, a->deja == TA_DV_LOCK ? "MEMORY: THE PHRASE LOCKED" : "MEMORY: THE COMPOSER'S OWN");
+                tu_msg(u, a->deja == TA_DV_LOCK ? "PHRASE LOCKED" : "MEMORY: COMPOSER");
             }
         }
         return;
@@ -1554,7 +1561,7 @@ void tu_tick(tuna_ui *u, int ms)
             tu_fmt_int(n, r);
             tu_cat(m, n, sizeof m);
         } else {
-            tu_cpy(m, r == 0 ? "NO LONGER A FAVOURITE" : "FAVOURITES FULL", sizeof m);
+            tu_cpy(m, r == 0 ? "FAVOURITE REMOVED" : "FAVOURITES FULL", sizeof m);
         }
         tu_msg(u, m);
         if (u->fav_browse >= ap->fav_n)

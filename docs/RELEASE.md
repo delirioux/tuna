@@ -1,6 +1,9 @@
-# Tuna 1.4
+# Tuna 1.4.1
 
 Generative music on the FM-1, composed as it plays.
+
+New in 1.4.1: the manner and its number show whole when OCT − / + picks a seed ("SYMPHONY 12/64"), and so do the other
+messages at the top; in the favourites a long name no longer runs into its number.
 
 New in 1.4, the mix finished:
 

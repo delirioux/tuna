@@ -4,6 +4,8 @@ Generative music on the FM-1, composed as it plays.
 
 New in 1.4.2: the FM-1 shows how an install goes: UPDATING with a bar and a percentage, and the keys light up from left to right
 along with it, in place of a black screen. If the cable drops it says USB LOST, and at the end DONE.
+Newer FM-1s (the ones with the logo under the screen) get the screen's full setup, so colours no longer look
+washed out there and the screen no longer stays blank.
 
 New in 1.4.1: the manner and its number show whole when OCT − / + picks a seed ("SYMPHONY 12/64"), and so do the other
 messages at the top; in the favourites a long name no longer runs into its number.

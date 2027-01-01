@@ -57,6 +57,9 @@ def cheat(out):
 
 def main(pkg, build, out):
     version = f"{tuna_version()} ({build})"
+    test = build.startswith("dev-")                 # a build from dev: said so on the start page
+    test_note = ('<p style="color:#ff8c64">A test build from the dev branch: not yet released. The release is on '
+                 '<a href="../">the main page</a>.</p>' if test else "")
     pkg, out = Path(pkg), Path(out)
     raw = pkg.read_bytes()
     product = product_of(raw)
@@ -103,6 +106,8 @@ def main(pkg, build, out):
             shutil.rmtree(dst)
         shutil.copytree(emu, dst, ignore=shutil.ignore_patterns("obj", "shim"))
         try_link = '<a class="b" href="try/">Try it in the browser</a>'
+    if not test and (out / "dev" / "index.html").exists():
+        try_link += '<br><a href="dev/">The test build from the dev branch</a>'
     (out / "index.html").write_text(f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tuna</title><link rel="icon" href="tuna-logo.png">
@@ -123,7 +128,7 @@ def main(pkg, build, out):
 <img src="tuna-logo.png" alt="Tuna">
 <h1>Tuna</h1>
 <p>Generative music firmware for the M-VAVE FM-1: it composes as it plays, in the manner of 89 composers and
-styles and 86 popular genres, on Felucca's sound.</p>
+styles and 86 popular genres, on Felucca's sound.</p>{test_note}
 <a class="b" href="install/">Install on the FM-1</a>{try_link}
 <small>Tuna {version}, on Felucca {felucca_version()} · GPL-3.0 · <a href="https://github.com/delirioux/tuna">Source</a> ·
 Felucca by Leo Kuroshita, Hügelton Instruments</small>

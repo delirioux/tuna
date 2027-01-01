@@ -142,4 +142,5 @@ Tuna's random section is a port of **Marbles** by Emilie Gillet
 (<https://github.com/pichenettes/eurorack>), MIT ([LICENSES/MIT-Marbles.txt](LICENSES/MIT-Marbles.txt)).
 
 Tuna is free software under the GNU General Public License, version 3 only ([LICENSE](LICENSE)).
-Bundled and ported parts keep their own licences: see [LICENSING.md](LICENSING.md).
+The update loader's screen by Charles Vestal and Henri David, its key lights by KarolGralewski (felucca-bsp).
+Bundled and ported parts keep their own licences: see [CREDITS.md](CREDITS.md) and [LICENSING.md](LICENSING.md).

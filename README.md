@@ -17,8 +17,9 @@ melody, bass, accompaniment and percussion, through Felucca's synthesis engines.
 and Tuna plays in that composer's manner, endlessly and never twice the same; or pick a character
 preset and let it drift, from still and ambient to driving and rhythmic.
 
-> **Version 1.2: runs on the FM-1.** Install it from the web installer at <https://delirioux.github.io/tuna/>
-> (Chrome or Edge, USB), or try it in the browser there first. Built for fun and with no warranty: Felucca's
+> **Version 1.4.2: runs on the FM-1.** Install it from the web installer at <https://delirioux.github.io/tuna/>
+> (Chrome or Edge, USB), or try it in the browser there first. The newest
+> test build is at <https://delirioux.github.io/tuna/dev/>. Built for fun and with no warranty: Felucca's
 > installer, or the official V15, takes the FM-1 back.
 
 ## What is in it
@@ -141,4 +142,5 @@ Tuna's random section is a port of **Marbles** by Emilie Gillet
 (<https://github.com/pichenettes/eurorack>), MIT ([LICENSES/MIT-Marbles.txt](LICENSES/MIT-Marbles.txt)).
 
 Tuna is free software under the GNU General Public License, version 3 only ([LICENSE](LICENSE)).
-Bundled and ported parts keep their own licences: see [LICENSING.md](LICENSING.md).
+The update loader's screen by Charles Vestal and Henri David, its key lights by KarolGralewski (felucca-bsp).
+Bundled and ported parts keep their own licences: see [CREDITS.md](CREDITS.md) and [LICENSING.md](LICENSING.md).
